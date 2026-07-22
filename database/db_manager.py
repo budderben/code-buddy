@@ -228,6 +228,13 @@ class DatabaseManager:
             )
             conn.commit()
 
+    def get_command_logs(self, limit: int = 50) -> List[CommandLog]:
+        with self._get_connection() as conn:
+            rows = conn.execute("SELECT * FROM command_logs ORDER BY id DESC LIMIT ?", (limit,)).fetchall()
+            return [CommandLog(id=r["id"], command=r["command"], purpose=r["purpose"],
+                               status=r["status"], executed_at=r["executed_at"]) for r in rows]
+
+
     # --- Flashcards Operations ---
     def add_flashcard(self, card: Flashcard) -> Flashcard:
         with self._get_connection() as conn:

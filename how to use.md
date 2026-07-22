@@ -154,38 +154,47 @@ Located in the **🎴 Spaced Flashcards** tab:
 
 ## 6. 🔒 Linux Desktop Automation & Security
 
-code-Buddy includes built-in system management scripts and safe command execution utilities.
+code-Buddy includes built-in system management scripts, real-time query helpers, and safe command execution utilities.
 
 ### System Control Features (`SystemControl`)
-- **Master Volume**: Set system master audio output volume (`amixer` / `pactl`).
-- **Screen Brightness**: Adjust display brightness percentage (`brightnessctl`).
-- **Session Locking**: Instantly lock Linux user session (`loginctl lock-session`).
-- **System Suspend**: Put machine to sleep (`systemctl suspend`).
-- **Clipboard Management**: Set or read desktop system clipboard text.
-- **App Launcher**: Launch installed desktop applications asynchronously.
+- **Master Volume**: Query (`get_volume()`) or adjust (`set_volume()`) system master audio output percentage (`amixer` / `pactl`).
+- **Screen Brightness**: Query (`get_brightness()`) or adjust (`set_brightness()`) display brightness percentage (`brightnessctl`).
+- **Desktop Environment Detection**: Automatically identifies active Linux desktop environment (`KDE`, `GNOME`, `XFCE`, `i3`, etc.).
+- **Session Locking & Suspend**: Instantly lock session (`loginctl lock-session`) or suspend system (`systemctl suspend`).
+- **Screen Capture**: Fullscreen desktop screenshots (`ScreenshotTool.capture_fullscreen()`) saved to `assets/captures/`.
+- **Clipboard & App Launcher**: Read/write system clipboard text and launch desktop applications.
 
 ### Mandatory Security Confirmation (`TerminalRunner`)
 To prevent unauthorized or unexpected command execution:
 - **Security Modal Popup**: Every automated shell execution triggers a non-dismissible confirmation modal detailing the exact command string and declared purpose.
 - **User Authorization**: Commands only execute when you explicitly click **Yes**.
-- **Audit Logging**: All command execution attempts (executed, rejected, failed) are permanently logged into SQLite (`CommandLog`).
+- **Audit Logging**: All command execution attempts (`executed`, `rejected`, `failed`) are permanently logged into SQLite (`CommandLog`).
 
 ---
 
 ## 7. 🎤 Voice & Text-to-Speech (TTS)
 
-- **Text-to-Speech Engine**: Uses Piper TTS or `espeak-ng` fallbacks to read responses or notifications aloud when enabled.
-- **Speech Recognition Ready**: Integrates with local Whisper speech-to-text engines via `VoiceManager`.
+code-Buddy includes a full asynchronous voice manager (`VoiceManager`):
+- **Asynchronous Speech Synthesis**: Speaks text asynchronously using `espeak-ng` or `piper` without blocking the GUI main thread.
+- **Voice Control Plugin**: Access speech synthesis testing and live microphone listening toggle via the **Voice Assistant Plugin** (`voice_plugin.py`).
+- **Speech Bubble Audio Integration**: Speech bubble messages and AI responses can be spoken aloud when TTS mode is toggled on.
 
 ---
 
-## 8. 🔌 Dynamic Plugin System
+## 8. 🔌 Dynamic Plugin System & Included Plugins
 
 code-Buddy features a dynamic plugin architecture (`PluginManager`):
-- **Automatic Plugin Discovery**: Scans `plugins/` directory on application startup for any Python file ending in `_plugin.py`.
-- **Context Injection**: Plugins receive direct access to database managers (`db`) and desktop pet objects (`pet`).
-- **Custom Extensions**: Add custom widgets, productivity tools, or pet interactions without modifying core codebase files.
-- Refer to `docs/PLUGIN_GUIDE.md` for a step-by-step developer tutorial on creating custom plugins.
+- **Automatic Plugin Discovery**: Automatically scans the `plugins/` directory on startup for `*_plugin.py` modules.
+- **Dashboard Integration**: Loaded plugin widgets automatically appear in the **🔌 Plugins & Extensions** tab in the Desktop Dashboard overlay.
+- **Context Injection**: Plugins receive direct access to database managers (`db`), desktop pet objects (`pet`), and voice managers (`voice`).
+
+### Included Active Plugins
+
+| Plugin Name | File | Description |
+| :--- | :--- | :--- |
+| **Voice Assistant Plugin** | `plugins/voice_plugin.py` | UI controls for testing TTS speech and toggling mic listening |
+| **Linux System Automation Plugin** | `plugins/automation_plugin.py` | Interactive Volume/Brightness sliders, 1-click Screenshot tool, & Session Lock |
+| **Security Audit Log Plugin** | `plugins/security_audit_plugin.py` | Live audit table displaying command logs, authorization decisions, & timestamps |
 
 ---
 
@@ -202,10 +211,16 @@ Access settings via the pet context menu, system tray, or dashboard.
 2. **🤖 AI & Models**:
    - **Ollama Server URL**: Customize host endpoint (default: `http://localhost:11434`).
    - **Default Model**: Specify default startup LLM model (e.g., `qwen2.5:latest`).
-3. **🔒 Backup & Privacy**:
+3. **🎤 Voice & Audio**:
+   - **Enable TTS**: Toggle text-to-speech voice responses on/off.
+   - **TTS Speech Engine**: Select between `espeak-ng (Fast)` and `piper (Neural TTS)`.
+4. **🔌 Plugins**:
+   - View list of all active loaded plugins and their descriptions.
+5. **🔒 Backup & Privacy**:
    - **100% Local & Private**: No telemetry, no cloud logging, no background analytics.
    - **💾 Backup Database**: Save a full copy of your SQLite database (`code_buddy.db`) to a location of your choice.
    - **📂 Restore Database**: Restore chat logs, tasks, flashcards, and settings from a previously saved backup file.
+
 
 ---
 

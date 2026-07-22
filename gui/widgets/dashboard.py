@@ -4,7 +4,8 @@ Integrates System Monitor, ADHD Study Timer, Tasks Checklist, Flashcards, and Wi
 """
 from PySide6.QtWidgets import (
     QMainWindow, QWidget, QVBoxLayout, QHBoxLayout, QLabel, QPushButton,
-    QListWidget, QListWidgetItem, QLineEdit, QCheckBox, QTabWidget, QFrame
+    QListWidget, QListWidgetItem, QLineEdit, QCheckBox, QTabWidget, QFrame,
+    QScrollArea
 )
 from PySide6.QtCore import Qt
 
@@ -16,13 +17,14 @@ from ai.study.study_manager import StudyManager
 from gui.common import DARK_THEME_QSS
 
 class DashboardOverlay(QMainWindow):
-    def __init__(self, db_manager: DatabaseManager, parent=None):
+    def __init__(self, db_manager: DatabaseManager, plugin_mgr=None, parent=None):
         super().__init__(parent)
         self.db = db_manager
+        self.plugin_mgr = plugin_mgr
         self.study_mgr = StudyManager(db_manager)
 
         self.setWindowTitle("code-Buddy Dashboard")
-        self.resize(850, 600)
+        self.resize(900, 640)
         self.setStyleSheet(DARK_THEME_QSS)
 
         self._init_ui()
@@ -49,7 +51,7 @@ class DashboardOverlay(QMainWindow):
         left_col.addStretch()
         main_layout.addLayout(left_col, stretch=1)
 
-        # Right Column (Tabbed Dashboard: Tasks, Flashcards, Encouragement)
+        # Right Column (Tabbed Dashboard: Tasks, Flashcards, Plugins)
         tabs = QTabWidget(self)
         
         # --- Tasks Tab ---
@@ -107,10 +109,38 @@ class DashboardOverlay(QMainWindow):
 
         tabs.addTab(cards_tab, "🎴 Spaced Flashcards")
 
+        # --- Plugins & Extensions Tab ---
+        plugins_tab = QWidget()
+        plugins_layout = QVBoxLayout(plugins_tab)
+        plugins_layout.setContentsMargins(12, 12, 12, 12)
+
+        scroll = QScrollArea(plugins_tab)
+        scroll.setWidgetResizable(True)
+        scroll_content = QWidget()
+        scroll_layout = QVBoxLayout(scroll_content)
+        scroll_layout.setSpacing(12)
+
+        if self.plugin_mgr and self.plugin_mgr.plugins:
+            for p_name, plugin in self.plugin_mgr.plugins.items():
+                widget = plugin.get_widget()
+                if widget:
+                    scroll_layout.addWidget(widget)
+        else:
+            no_plugins = QLabel("No active plugins found in plugins/", plugins_tab)
+            no_plugins.setStyleSheet("color: #9CA3AF; font-style: italic;")
+            scroll_layout.addWidget(no_plugins)
+
+        scroll_layout.addStretch()
+        scroll.setWidget(scroll_content)
+        plugins_layout.addWidget(scroll)
+
+        tabs.addTab(plugins_tab, "🔌 Plugins & Extensions")
+
         main_layout.addWidget(tabs, stretch=2)
 
         self.current_due_cards = []
         self.current_card_index = 0
+
 
     def refresh_tasks(self):
         self.task_list.clear()

@@ -11,12 +11,14 @@ from database.db_manager import DatabaseManager
 from gui.common import DARK_THEME_QSS
 
 class SettingsDialog(QDialog):
-    def __init__(self, db_manager: DatabaseManager, parent=None):
+    def __init__(self, db_manager: DatabaseManager, voice_mgr=None, plugin_mgr=None, parent=None):
         super().__init__(parent)
         self.db = db_manager
+        self.voice_mgr = voice_mgr
+        self.plugin_mgr = plugin_mgr
 
         self.setWindowTitle("code-Buddy Settings")
-        self.resize(600, 420)
+        self.resize(620, 460)
         self.setStyleSheet(DARK_THEME_QSS)
 
         layout = QVBoxLayout(self)
@@ -65,7 +67,47 @@ class SettingsDialog(QDialog):
         ai_layout.addStretch()
         self.tabs.addTab(ai_tab, "🤖 AI & Models")
 
-        # Tab 3: Backup & Security
+        # Tab 3: Voice & Audio
+        voice_tab = QWidget()
+        voice_layout = QVBoxLayout(voice_tab)
+        voice_layout.setSpacing(12)
+
+        self.tts_enable_cb = QCheckBox("Enable Text-to-Speech (TTS) Voice Responses", voice_tab)
+        if self.voice_mgr:
+            self.tts_enable_cb.setChecked(self.voice_mgr.tts_enabled)
+        else:
+            self.tts_enable_cb.setChecked(True)
+        voice_layout.addWidget(self.tts_enable_cb)
+
+        engine_row = QHBoxLayout()
+        engine_row.addWidget(QLabel("TTS Speech Engine:", voice_tab))
+        self.engine_combo = QComboBox(voice_tab)
+        self.engine_combo.addItems(["espeak-ng (Fast)", "piper (Neural TTS)"])
+        engine_row.addWidget(self.engine_combo)
+        voice_layout.addLayout(engine_row)
+
+        voice_layout.addStretch()
+        self.tabs.addTab(voice_tab, "🎤 Voice & Audio")
+
+        # Tab 4: Plugins
+        plugins_tab = QWidget()
+        plugins_layout = QVBoxLayout(plugins_tab)
+        plugins_layout.setSpacing(12)
+
+        if self.plugin_mgr and self.plugin_mgr.plugins:
+            for p_name, p_inst in self.plugin_mgr.plugins.items():
+                cb = QCheckBox(f"{p_name} — {p_inst.description}", plugins_tab)
+                cb.setChecked(True)
+                plugins_layout.addWidget(cb)
+        else:
+            no_p = QLabel("No active plugins discovered", plugins_tab)
+            no_p.setStyleSheet("color: #9CA3AF;")
+            plugins_layout.addWidget(no_p)
+
+        plugins_layout.addStretch()
+        self.tabs.addTab(plugins_tab, "🔌 Plugins")
+
+        # Tab 5: Backup & Security
         backup_tab = QWidget()
         backup_layout = QVBoxLayout(backup_tab)
         backup_layout.setSpacing(12)
@@ -83,6 +125,7 @@ class SettingsDialog(QDialog):
 
         layout.addWidget(self.tabs)
 
+
         # Save Button
         save_btn = QPushButton("Save Settings", self)
         save_btn.clicked.connect(self._save_settings)
@@ -92,8 +135,12 @@ class SettingsDialog(QDialog):
         self.db.update_setting("ollama_url", self.url_edit.text().strip())
         self.db.update_setting("default_model", self.model_edit.text().strip())
         self.db.update_setting("theme", self.theme_combo.currentText())
+        if self.voice_mgr:
+            self.voice_mgr.tts_enabled = self.tts_enable_cb.isChecked()
+            self.voice_mgr.voice_engine = "piper" if "piper" in self.engine_combo.currentText().lower() else "espeak-ng"
         QMessageBox.information(self, "Settings Saved", "Preferences updated successfully!")
         self.accept()
+
 
     def _backup_db(self):
         file_path, _ = QFileDialog.getSaveFileName(self, "Backup Database", "code_buddy_backup.db", "SQLite DB (*.db)")
