@@ -1,0 +1,108 @@
+"""
+Settings Dialog for code-Buddy.
+Includes tabs for General/Theme, AI Model & Ollama Endpoint, Voice, Plugins, and Database Backup.
+"""
+import shutil
+from PySide6.QtWidgets import (
+    QDialog, QTabWidget, QWidget, QVBoxLayout, QHBoxLayout, QLabel,
+    QLineEdit, QComboBox, QCheckBox, QPushButton, QFileDialog, QMessageBox
+)
+from database.db_manager import DatabaseManager
+from gui.common import DARK_THEME_QSS
+
+class SettingsDialog(QDialog):
+    def __init__(self, db_manager: DatabaseManager, parent=None):
+        super().__init__(parent)
+        self.db = db_manager
+
+        self.setWindowTitle("code-Buddy Settings")
+        self.resize(600, 420)
+        self.setStyleSheet(DARK_THEME_QSS)
+
+        layout = QVBoxLayout(self)
+
+        self.tabs = QTabWidget(self)
+
+        # Tab 1: General & Theme
+        gen_tab = QWidget()
+        gen_layout = QVBoxLayout(gen_tab)
+        gen_layout.setSpacing(12)
+
+        theme_row = QHBoxLayout()
+        theme_row.addWidget(QLabel("UI Theme:", gen_tab))
+        self.theme_combo = QComboBox(gen_tab)
+        self.theme_combo.addItems(["Dark Glass (Default)", "Light Mode"])
+        theme_row.addWidget(self.theme_combo)
+        gen_layout.addLayout(theme_row)
+
+        self.startup_cb = QCheckBox("Launch code-Buddy on system startup", gen_tab)
+        gen_layout.addWidget(self.startup_cb)
+
+        self.topmost_cb = QCheckBox("Keep Desktop Pet always on top", gen_tab)
+        self.topmost_cb.setChecked(True)
+        gen_layout.addWidget(self.topmost_cb)
+
+        gen_layout.addStretch()
+        self.tabs.addTab(gen_tab, "🎨 General")
+
+        # Tab 2: AI & Ollama
+        ai_tab = QWidget()
+        ai_layout = QVBoxLayout(ai_tab)
+        ai_layout.setSpacing(12)
+
+        url_row = QHBoxLayout()
+        url_row.addWidget(QLabel("Ollama Server URL:", ai_tab))
+        self.url_edit = QLineEdit("http://localhost:11434", ai_tab)
+        url_row.addWidget(self.url_edit)
+        ai_layout.addLayout(url_row)
+
+        model_row = QHBoxLayout()
+        model_row.addWidget(QLabel("Default Model:", ai_tab))
+        self.model_edit = QLineEdit("qwen2.5:latest", ai_tab)
+        model_row.addWidget(self.model_edit)
+        ai_layout.addLayout(model_row)
+
+        ai_layout.addStretch()
+        self.tabs.addTab(ai_tab, "🤖 AI & Models")
+
+        # Tab 3: Backup & Security
+        backup_tab = QWidget()
+        backup_layout = QVBoxLayout(backup_tab)
+        backup_layout.setSpacing(12)
+
+        btn_backup = QPushButton("💾 Backup Database", backup_tab)
+        btn_backup.clicked.connect(self._backup_db)
+        backup_layout.addWidget(btn_backup)
+
+        btn_restore = QPushButton("📂 Restore Database", backup_tab)
+        btn_restore.clicked.connect(self._restore_db)
+        backup_layout.addWidget(btn_restore)
+
+        backup_layout.addStretch()
+        self.tabs.addTab(backup_tab, "🔒 Backup & Privacy")
+
+        layout.addWidget(self.tabs)
+
+        # Save Button
+        save_btn = QPushButton("Save Settings", self)
+        save_btn.clicked.connect(self._save_settings)
+        layout.addWidget(save_btn)
+
+    def _save_settings(self):
+        self.db.update_setting("ollama_url", self.url_edit.text().strip())
+        self.db.update_setting("default_model", self.model_edit.text().strip())
+        self.db.update_setting("theme", self.theme_combo.currentText())
+        QMessageBox.information(self, "Settings Saved", "Preferences updated successfully!")
+        self.accept()
+
+    def _backup_db(self):
+        file_path, _ = QFileDialog.getSaveFileName(self, "Backup Database", "code_buddy_backup.db", "SQLite DB (*.db)")
+        if file_path:
+            shutil.copyfile(self.db.db_path, file_path)
+            QMessageBox.information(self, "Backup Complete", f"Database backed up to {file_path}")
+
+    def _restore_db(self):
+        file_path, _ = QFileDialog.getOpenFileName(self, "Restore Database", "", "SQLite DB (*.db)")
+        if file_path:
+            shutil.copyfile(file_path, self.db.db_path)
+            QMessageBox.information(self, "Restore Complete", "Database restored successfully!")
