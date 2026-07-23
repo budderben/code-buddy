@@ -15,16 +15,33 @@ from .system_widget import SystemMonitorWidget
 from .study_widget import StudyWidget
 from ai.study.study_manager import StudyManager
 from gui.common import DARK_THEME_QSS
+from gui.ocr_widget import OCRWidget
+from gui.pdf_widget import PDFWidget
+from gui.doc_search_widget import DocumentSearchWidget
+from gui.image_caption_widget import ImageCaptionWidget
+from gui.motivation_widget import MotivationWidget
+from gui.calendar_widget import CalendarWidget
+from gui.email_widget import EmailWidget
+from gui.docker_widget import DockerWidget
+from gui.github_widget import GitHubWidget
+from gui.code_indexing_widget import CodeIndexingWidget
+from gui.voice_terminal_widget import VoiceTerminalWidget
+from gui.wallpaper_widget import WallpaperWidget
+from gui.character_customizer_widget import CharacterCustomizerWidget
+from gui.seasonal_widget import SeasonalWidget
+from gui.achievement_widget import AchievementWidget
+from gui.marketplace_widget import MarketplaceWidget
 
 class DashboardOverlay(QMainWindow):
-    def __init__(self, db_manager: DatabaseManager, plugin_mgr=None, parent=None):
+    def __init__(self, db_manager: DatabaseManager, pet_window=None, plugin_mgr=None, parent=None):
         super().__init__(parent)
         self.db = db_manager
+        self.pet = pet_window
         self.plugin_mgr = plugin_mgr
         self.study_mgr = StudyManager(db_manager)
 
-        self.setWindowTitle("code-Buddy Dashboard")
-        self.resize(900, 640)
+        self.setWindowTitle("code-Buddy Advanced Productivity & AI Dashboard")
+        self.resize(1080, 720)
         self.setStyleSheet(DARK_THEME_QSS)
 
         self._init_ui()
@@ -35,12 +52,12 @@ class DashboardOverlay(QMainWindow):
         main_widget = QWidget(self)
         self.setCentralWidget(main_widget)
         main_layout = QHBoxLayout(main_widget)
-        main_layout.setContentsMargins(16, 16, 16, 16)
-        main_layout.setSpacing(16)
+        main_layout.setContentsMargins(12, 12, 12, 12)
+        main_layout.setSpacing(12)
 
         # Left Column (System Monitor & Study Pomodoro)
         left_col = QVBoxLayout()
-        left_col.setSpacing(16)
+        left_col.setSpacing(12)
 
         self.sys_widget = SystemMonitorWidget(self)
         left_col.addWidget(self.sys_widget)
@@ -51,7 +68,7 @@ class DashboardOverlay(QMainWindow):
         left_col.addStretch()
         main_layout.addLayout(left_col, stretch=1)
 
-        # Right Column (Tabbed Dashboard: Tasks, Flashcards, Plugins)
+        # Right Column (Multi-Tabbed Dashboard)
         tabs = QTabWidget(self)
         
         # --- Tasks Tab ---
@@ -74,7 +91,7 @@ class DashboardOverlay(QMainWindow):
         self.task_list = QListWidget(tasks_tab)
         tasks_layout.addWidget(self.task_list)
 
-        tabs.addTab(tasks_tab, "📋 Tasks & Daily Goals")
+        tabs.addTab(tasks_tab, "📋 Tasks & Goals")
 
         # --- Flashcards Tab ---
         cards_tab = QWidget()
@@ -107,9 +124,31 @@ class DashboardOverlay(QMainWindow):
         cards_layout.addLayout(card_btn_row)
         cards_layout.addStretch()
 
-        tabs.addTab(cards_tab, "🎴 Spaced Flashcards")
+        tabs.addTab(cards_tab, "🎴 Flashcards")
 
-        # --- Plugins & Extensions Tab ---
+        # --- AI Modules Tabs ---
+        tabs.addTab(DocumentSearchWidget(self.db, self), "🔍 Search")
+        tabs.addTab(PDFWidget(self.db, self), "📄 PDF Summary")
+        tabs.addTab(OCRWidget(self.db, self), "🖼️ OCR")
+        tabs.addTab(ImageCaptionWidget(self.db, self), "👁️ Vision")
+
+        # --- Productivity & Dev Tools Tabs ---
+        tabs.addTab(CalendarWidget(self.db, self.pet, self), "📅 Calendar")
+        tabs.addTab(EmailWidget(self.db, self), "📧 Email")
+        tabs.addTab(DockerWidget(self.db, self), "🐳 Docker")
+        tabs.addTab(GitHubWidget(self.db, self), "🐙 GitHub")
+        tabs.addTab(CodeIndexingWidget(self.db, self), "💻 Code Index")
+        tabs.addTab(VoiceTerminalWidget(self.db, self), "🎤 Voice Terminal")
+
+        # --- Personalization & Gamification Tabs ---
+        tabs.addTab(WallpaperWidget(self.db, self), "🎨 Wallpapers")
+        tabs.addTab(MotivationWidget(self.db, self.pet, self), "💡 Motivation")
+        tabs.addTab(CharacterCustomizerWidget(self.db, self.pet, self), "🎭 Companions")
+        tabs.addTab(SeasonalWidget(self), "❄️ Seasons")
+        tabs.addTab(AchievementWidget(self.db, self.pet, self), "🏆 Achievements")
+        tabs.addTab(MarketplaceWidget(self.db, self), "🛒 Marketplace")
+
+        # --- Plugins Tab ---
         plugins_tab = QWidget()
         plugins_layout = QVBoxLayout(plugins_tab)
         plugins_layout.setContentsMargins(12, 12, 12, 12)
@@ -134,12 +173,13 @@ class DashboardOverlay(QMainWindow):
         scroll.setWidget(scroll_content)
         plugins_layout.addWidget(scroll)
 
-        tabs.addTab(plugins_tab, "🔌 Plugins & Extensions")
+        tabs.addTab(plugins_tab, "🔌 Plugins")
 
-        main_layout.addWidget(tabs, stretch=2)
+        main_layout.addWidget(tabs, stretch=3)
 
         self.current_due_cards = []
         self.current_card_index = 0
+
 
 
     def refresh_tasks(self):

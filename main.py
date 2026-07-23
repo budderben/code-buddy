@@ -48,7 +48,7 @@ def main():
     plugin_mgr = PluginManager()
     plugin_mgr.discover_and_load({"db": db_manager, "pet": pet_window, "voice": voice_mgr})
 
-    dashboard_overlay = DashboardOverlay(db_manager, plugin_mgr=plugin_mgr)
+    dashboard_overlay = DashboardOverlay(db_manager, pet_window=pet_window, plugin_mgr=plugin_mgr)
     settings_dialog = SettingsDialog(db_manager, voice_mgr=voice_mgr, plugin_mgr=plugin_mgr)
 
     # 4. Connect Pet Callbacks

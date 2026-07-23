@@ -241,4 +241,64 @@ Access settings via the pet context menu, system tray, or dashboard.
 
 ---
 
+## 11. 🚀 Advanced Productivity & AI Feature Modules
+
+### 1. OCR (Optical Character Recognition)
+- Extract text from PNG, JPG, BMP, TIFF, PDF images, screenshots, and system clipboard.
+- Supports multi-language recognition, formatting preservation, text search, and export to TXT, Markdown, PDF, or JSON.
+
+### 2. AI PDF Summarization
+- Local PDF parsing with Executive, Bullet, Key concepts, Action items, and Exam revision summary styles.
+- Auto-generates Leitner flashcards directly into the study database.
+
+### 3. Local Document Search
+- Semantic & keyword search engine across PDF, DOCX, TXT, MD, HTML, CSV, JSON, and source code files.
+- Features folder indexing, previews, and duplicate document detection.
+
+### 4. AI Image Captioning & Vision
+- Local visual understanding: Describe image, detect objects, identify UI elements, explain diagrams/charts, and generate Alt Text.
+
+### 5. Productivity Calendar
+- Local event manager with daily agenda, deadlines, study schedule, countdown timers, and proactive desktop pet reminders.
+
+### 6. Email Assistant
+- Email digest summarizer with priority ranking, meeting/deadline extraction, and suggested quick replies.
+
+### 7. Docker Control Center
+- Real-time container monitoring, status badges, start/stop/restart actions, log streaming, and local image listing.
+
+### 8. GitHub Productivity Integration
+- Repository browser, Issue & PR summaries, and local Git command execution (status, commit, push, pull, branch).
+
+### 9. Local Code Intelligence Indexer
+- Indexes symbols (classes, functions, methods) across Python, PHP, JS, TS, HTML, CSS, C, C++, Java, Rust, and Go codebases.
+- Provides AI code explanations and symbol lookup.
+
+### 10. Voice-Controlled Terminal
+- Spoken/typed command parser with safety modals for destructive commands (`rm`, `drop`) and dedicated terminal output console.
+
+### 11. AI & Procedural Wallpapers
+- Renders HD wallpapers for Coding, Cyberpunk, Nature, Minimalist, and Anime themes. Sets Linux system wallpaper via `feh` / `gsettings`.
+
+### 12. Daily Motivational Messages
+- Non-repetitive quotes across Coding, Studying, Health, Focus, and Mindfulness. Sends encouragement speech bubbles to pet.
+
+### 13. Multi-Character Companions
+- 9 distinct companions: Robot (code-Buddy), Cat (Milo), Dog (Barkley), Fox (Vixen), Penguin (Pingu), Owl (Athena), Dragon (Ignis), Chibi Programmer (Linus), and Floating AI Orb (Aether).
+
+### 14. Character Customization & Community Packs
+- Customize name, voice, color palette, hats, glasses, accessories, and speeds. Import/export community character `.zip` packs.
+
+### 15. Seasonal & Holiday Animation Engine
+- Dynamic ambient particle effects: Spring flowers, Summer sunshine, Autumn falling leaves, Winter falling snow, and holiday costumes.
+
+### 16. Gamification & Achievements
+- Track 15+ achievements, level progression, XP rewards, and shareable achievement cards.
+
+### 17. Theme & Plugin Marketplace
+- Downloadable catalog for Themes, Characters, Plugins, and Wallpapers with SHA-256 digital signature verification and 1-click installation.
+
+---
+
 *Thank you for using **code-Buddy**! Happy coding & studying! 🐾🤖*
+
