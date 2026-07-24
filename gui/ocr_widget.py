@@ -5,7 +5,7 @@ Supports drag-and-drop image loading, screenshot capture, clipboard OCR, text se
 from typing import Optional, List, Dict, Any
 from PySide6.QtWidgets import (
     QWidget, QVBoxLayout, QHBoxLayout, QLabel, QPushButton, QTextEdit,
-    QComboBox, QFileDialog, QMessageBox, QLineEdit
+    QComboBox, QFileDialog, QMessageBox, QLineEdit, QStyle
 )
 from PySide6.QtCore import Qt
 from PySide6.QtGui import QGuiApplication, QImage
@@ -29,29 +29,32 @@ class OCRWidget(QWidget):
 
         # Header controls
         top_bar = QHBoxLayout()
-        top_bar.addWidget(QLabel("🔍 Optical Character Recognition (OCR)"))
+        top_bar.addWidget(QLabel("Optical Character Recognition (OCR)"))
         
         top_bar.addWidget(QLabel("Language:"))
         self.lang_combo = QComboBox()
         self.lang_combo.addItems(["eng (English)", "deu (German)", "fra (French)", "spa (Spanish)", "chi_sim (Chinese)"])
         top_bar.addWidget(self.lang_combo)
 
-        btn_browse = QPushButton("📁 Open File")
+        btn_browse = QPushButton("Open File")
+        btn_browse.setIcon(self.style().standardIcon(QStyle.StandardPixmap.SP_DialogOpenButton))
         btn_browse.clicked.connect(self._browse_file)
         top_bar.addWidget(btn_browse)
 
-        btn_clip = QPushButton("📋 Clipboard OCR")
+        btn_clip = QPushButton("Clipboard OCR")
+        btn_clip.setIcon(self.style().standardIcon(QStyle.StandardPixmap.SP_FileDialogContentsView))
         btn_clip.clicked.connect(self._ocr_from_clipboard)
         top_bar.addWidget(btn_clip)
 
-        btn_screen = QPushButton("📸 Screenshot OCR")
+        btn_screen = QPushButton("Screenshot OCR")
+        btn_screen.setIcon(self.style().standardIcon(QStyle.StandardPixmap.SP_DesktopIcon))
         btn_screen.clicked.connect(self._ocr_from_screenshot)
         top_bar.addWidget(btn_screen)
 
         layout.addLayout(top_bar)
 
         # Drag and Drop info banner
-        self.drop_label = QLabel("📥 Drag & drop an image (PNG, JPG, BMP, TIFF, PDF) here to extract text", self)
+        self.drop_label = QLabel("Drag & drop an image (PNG, JPG, BMP, TIFF, PDF) here to extract text", self)
         self.drop_label.setAlignment(Qt.AlignCenter)
         self.drop_label.setStyleSheet("border: 2px dashed #7C3AED; border-radius: 8px; padding: 12px; color: #A78BFA; background: rgba(124, 58, 237, 0.1);")
         layout.addWidget(self.drop_label)
@@ -77,7 +80,8 @@ class OCRWidget(QWidget):
         self.export_combo.addItems(["TXT", "Markdown (.md)", "JSON", "PDF"])
         export_bar.addWidget(self.export_combo)
 
-        btn_export = QPushButton("💾 Export Result")
+        btn_export = QPushButton("Export Result")
+        btn_export.setIcon(self.style().standardIcon(QStyle.StandardPixmap.SP_DialogSaveButton))
         btn_export.clicked.connect(self._export_result)
         export_bar.addWidget(btn_export)
         layout.addLayout(export_bar)

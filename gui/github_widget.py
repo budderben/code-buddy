@@ -4,7 +4,7 @@ Displays repository tree, Issues & PRs tab with AI summaries, and Git panel (clo
 """
 from PySide6.QtWidgets import (
     QWidget, QVBoxLayout, QHBoxLayout, QLabel, QPushButton, QLineEdit,
-    QListWidget, QListWidgetItem, QTabWidget, QTextEdit, QSplitter, QMessageBox
+    QListWidget, QListWidgetItem, QTabWidget, QTextEdit, QSplitter, QMessageBox, QStyle
 )
 from PySide6.QtCore import Qt
 from dev_tools.github_integration.github_manager import GitHubManager
@@ -22,9 +22,10 @@ class GitHubWidget(QWidget):
         layout.setSpacing(10)
 
         header = QHBoxLayout()
-        header.addWidget(QLabel("🐙 GitHub Integration & Copilot Workspace"))
+        header.addWidget(QLabel("GitHub Integration & Workspace"))
 
-        btn_refresh = QPushButton("🔄 Sync GitHub")
+        btn_refresh = QPushButton("Sync GitHub")
+        btn_refresh.setIcon(self.style().standardIcon(QStyle.StandardPixmap.SP_BrowserReload))
         btn_refresh.clicked.connect(self._refresh)
         header.addWidget(btn_refresh)
 
@@ -47,7 +48,7 @@ class GitHubWidget(QWidget):
 
         splitter.setSizes([320, 480])
         repo_layout.addWidget(splitter)
-        tabs.addTab(repo_tab, "📦 Repos & Issues")
+        tabs.addTab(repo_tab, "Repos & Issues")
 
         # Tab 2: Git Operations Panel
         git_tab = QWidget()

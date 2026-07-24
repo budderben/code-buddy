@@ -4,7 +4,7 @@ Displays running containers, status badges, start/stop/restart/logs controls, im
 """
 from PySide6.QtWidgets import (
     QWidget, QVBoxLayout, QHBoxLayout, QLabel, QPushButton, QTextEdit,
-    QListWidget, QListWidgetItem, QTabWidget, QSplitter, QMessageBox
+    QListWidget, QListWidgetItem, QTabWidget, QSplitter, QMessageBox, QStyle
 )
 from PySide6.QtCore import Qt
 from dev_tools.docker_manager.docker_controller import DockerController
@@ -23,9 +23,10 @@ class DockerWidget(QWidget):
         layout.setSpacing(10)
 
         header = QHBoxLayout()
-        header.addWidget(QLabel("🐳 Docker Control Center"))
+        header.addWidget(QLabel("Docker Control Center"))
 
-        btn_refresh = QPushButton("🔄 Refresh Status")
+        btn_refresh = QPushButton("Refresh Status")
+        btn_refresh.setIcon(self.style().standardIcon(QStyle.StandardPixmap.SP_BrowserReload))
         btn_refresh.clicked.connect(self.refresh_all)
         header.addWidget(btn_refresh)
 
@@ -47,19 +48,23 @@ class DockerWidget(QWidget):
         right_layout = QVBoxLayout(right_box)
 
         btn_bar = QHBoxLayout()
-        btn_start = QPushButton("▶ Start")
+        btn_start = QPushButton("Start")
+        btn_start.setIcon(self.style().standardIcon(QStyle.StandardPixmap.SP_MediaPlay))
         btn_start.clicked.connect(lambda: self._action("start"))
         btn_bar.addWidget(btn_start)
 
-        btn_stop = QPushButton("⏹ Stop")
+        btn_stop = QPushButton("Stop")
+        btn_stop.setIcon(self.style().standardIcon(QStyle.StandardPixmap.SP_MediaStop))
         btn_stop.clicked.connect(lambda: self._action("stop"))
         btn_bar.addWidget(btn_stop)
 
-        btn_restart = QPushButton("🔄 Restart")
+        btn_restart = QPushButton("Restart")
+        btn_restart.setIcon(self.style().standardIcon(QStyle.StandardPixmap.SP_BrowserReload))
         btn_restart.clicked.connect(lambda: self._action("restart"))
         btn_bar.addWidget(btn_restart)
 
-        btn_logs = QPushButton("📜 Logs")
+        btn_logs = QPushButton("Logs")
+        btn_logs.setIcon(self.style().standardIcon(QStyle.StandardPixmap.SP_FileDialogContentsView))
         btn_logs.clicked.connect(lambda: self._action("logs"))
         btn_bar.addWidget(btn_logs)
 
@@ -73,14 +78,14 @@ class DockerWidget(QWidget):
         splitter.setSizes([340, 460])
         cont_layout.addWidget(splitter)
 
-        tabs.addTab(cont_tab, "📦 Containers")
+        tabs.addTab(cont_tab, "Containers")
 
         # Tab 2: Images
         img_tab = QWidget()
         img_layout = QVBoxLayout(img_tab)
         self.image_list = QListWidget()
         img_layout.addWidget(self.image_list)
-        tabs.addTab(img_tab, "🖼️ Images")
+        tabs.addTab(img_tab, "Images")
 
         layout.addWidget(tabs)
         self.current_containers = []

@@ -57,15 +57,17 @@ class ChatWindow(QMainWindow):
         sidebar_layout.setContentsMargins(12, 12, 12, 12)
         sidebar_layout.setSpacing(10)
 
+        from PySide6.QtWidgets import QStyle
         # Title / New Chat button
-        new_chat_btn = QPushButton("➕ New Conversation", sidebar)
+        new_chat_btn = QPushButton("New Conversation", sidebar)
+        new_chat_btn.setIcon(self.style().standardIcon(QStyle.StandardPixmap.SP_FileDialogNewFolder))
         new_chat_btn.setMinimumHeight(38)
         new_chat_btn.clicked.connect(self.start_new_conversation)
         sidebar_layout.addWidget(new_chat_btn)
 
         # Search Bar
         self.search_input = QLineEdit(sidebar)
-        self.search_input.setPlaceholderText("🔍 Search chats...")
+        self.search_input.setPlaceholderText("Search chats...")
         self.search_input.textChanged.connect(self._filter_conversations)
         sidebar_layout.addWidget(self.search_input)
 
@@ -76,9 +78,11 @@ class ChatWindow(QMainWindow):
 
         # Import / Export Actions
         io_layout = QHBoxLayout()
-        export_btn = QPushButton("📥 Export", sidebar)
+        export_btn = QPushButton("Export", sidebar)
+        export_btn.setIcon(self.style().standardIcon(QStyle.StandardPixmap.SP_DialogSaveButton))
         export_btn.clicked.connect(self.export_conversation)
-        import_btn = QPushButton("📤 Import", sidebar)
+        import_btn = QPushButton("Import", sidebar)
+        import_btn.setIcon(self.style().standardIcon(QStyle.StandardPixmap.SP_DialogOpenButton))
         import_btn.clicked.connect(self.import_conversation)
         io_layout.addWidget(export_btn)
         io_layout.addWidget(import_btn)
@@ -148,11 +152,13 @@ class ChatWindow(QMainWindow):
 
         btn_vbox = QVBoxLayout()
         self.send_btn = QPushButton("Send", chat_area)
+        self.send_btn.setIcon(self.style().standardIcon(QStyle.StandardPixmap.SP_DialogApplyButton))
         self.send_btn.setMinimumHeight(40)
         self.send_btn.clicked.connect(self.send_message)
         btn_vbox.addWidget(self.send_btn)
 
-        self.regen_btn = QPushButton("🔄", chat_area)
+        self.regen_btn = QPushButton("Regenerate", chat_area)
+        self.regen_btn.setIcon(self.style().standardIcon(QStyle.StandardPixmap.SP_BrowserReload))
         self.regen_btn.setToolTip("Regenerate last response")
         self.regen_btn.clicked.connect(self.regenerate_response)
         btn_vbox.addWidget(self.regen_btn)

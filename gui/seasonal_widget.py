@@ -3,7 +3,7 @@ Seasonal Animation Engine Widget for code-Buddy Dashboard.
 Displays active season/holiday override options and ambient particle toggles.
 """
 from PySide6.QtWidgets import (
-    QWidget, QVBoxLayout, QHBoxLayout, QLabel, QPushButton, QComboBox, QCheckBox, QMessageBox
+    QWidget, QVBoxLayout, QHBoxLayout, QLabel, QPushButton, QComboBox, QCheckBox, QMessageBox, QStyle
 )
 from PySide6.QtCore import Qt
 from gui.desktop_pet.seasons import SeasonalEngine
@@ -20,7 +20,7 @@ class SeasonalWidget(QWidget):
         layout.setSpacing(10)
 
         header = QHBoxLayout()
-        header.addWidget(QLabel("❄️🌸 Seasonal Animation & Holiday Engine"))
+        header.addWidget(QLabel("Seasonal Animation & Holiday Engine"))
         layout.addLayout(header)
 
         status_row = QHBoxLayout()
@@ -30,10 +30,11 @@ class SeasonalWidget(QWidget):
         override_row = QHBoxLayout()
         override_row.addWidget(QLabel("Manual Season Override:"))
         self.season_combo = QComboBox()
-        self.season_combo.addItems(["Auto Detect", "Spring (Flowers & Butterflies)", "Summer (Sunshine & Beach)", "Autumn (Falling Leaves)", "Winter (Falling Snow)"])
+        self.season_combo.addItems(["Auto Detect", "Spring (Flowers)", "Summer (Sunshine)", "Autumn (Falling Leaves)", "Winter (Falling Snow)"])
         override_row.addWidget(self.season_combo)
 
-        btn_apply = QPushButton("✨ Apply Season")
+        btn_apply = QPushButton("Apply Season")
+        btn_apply.setIcon(self.style().standardIcon(QStyle.StandardPixmap.SP_DialogApplyButton))
         btn_apply.clicked.connect(self._apply)
         override_row.addWidget(btn_apply)
 

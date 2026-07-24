@@ -91,6 +91,7 @@ class DatabaseManager:
                     incorrect_count INTEGER DEFAULT 0
                 )
             """)
+            self._purge_corrupted_flashcards(conn)
 
             # Command Logs Table
             cursor.execute("""
@@ -394,8 +395,35 @@ class DatabaseManager:
             return [CommandLog(id=r["id"], command=r["command"], purpose=r["purpose"],
                                status=r["status"], executed_at=r["executed_at"]) for r in rows]
 
+    def _purge_corrupted_flashcards(self, conn: sqlite3.Connection):
+        """Purge flashcard rows containing unprintable binary gibberish from older PDF text extraction."""
+        import re
+        try:
+            rows = conn.execute("SELECT id, question, answer FROM flashcards").fetchall()
+            for r in rows:
+                q, a = r["question"] or "", r["answer"] or ""
+                unprintable_q = len(re.findall(r"[\x00-\x08\x0b\x0c\x0e-\x1f\x7f-\x9f\ue000-\uf8ff]", q))
+                unprintable_a = len(re.findall(r"[\x00-\x08\x0b\x0c\x0e-\x1f\x7f-\x9f\ue000-\uf8ff]", a))
+                if unprintable_q > 0 or unprintable_a > 0:
+                    conn.execute("DELETE FROM flashcards WHERE id = ?", (r["id"],))
+            conn.commit()
+        except Exception:
+            pass
+
     # --- Flashcards Operations ---
     def add_flashcard(self, card: Flashcard) -> Flashcard:
+        import re
+        # Sanitize text
+        card.question = re.sub(r"[\x00-\x08\x0b\x0c\x0e-\x1f\x7f-\x9f\ue000-\uf8ff]", "", card.question).strip()
+        card.answer = re.sub(r"[\x00-\x08\x0b\x0c\x0e-\x1f\x7f-\x9f\ue000-\uf8ff]", "", card.answer).strip()
+
+        # Filter out dot leaders from Table of Contents (e.g. "Hello World ........ 12")
+        card.answer = re.sub(r"\.{3,}\s*\d*", "", card.answer).strip()
+        card.question = re.sub(r"\.{3,}\s*\d*", "", card.question).strip()
+
+        if not card.question or not card.answer:
+            return card
+
         with self._get_connection() as conn:
             cursor = conn.cursor()
             cursor.execute(
@@ -409,13 +437,55 @@ class DatabaseManager:
     def get_due_flashcards(self, deck: Optional[str] = None) -> List[Flashcard]:
         now_str = datetime.now().isoformat()
         with self._get_connection() as conn:
-            if deck:
+            if deck and deck != "All Decks":
                 rows = conn.execute("SELECT * FROM flashcards WHERE deck = ? AND next_review <= ? ORDER BY id ASC", (deck, now_str)).fetchall()
             else:
                 rows = conn.execute("SELECT * FROM flashcards WHERE next_review <= ? ORDER BY id ASC", (now_str,)).fetchall()
             return [Flashcard(id=r["id"], deck=r["deck"], question=r["question"], answer=r["answer"],
                              box=r["box"], next_review=r["next_review"],
                              correct_count=r["correct_count"], incorrect_count=r["incorrect_count"]) for r in rows]
+
+    def get_all_flashcards(self, deck: Optional[str] = None) -> List[Flashcard]:
+        with self._get_connection() as conn:
+            if deck and deck != "All Decks":
+                rows = conn.execute("SELECT * FROM flashcards WHERE deck = ? ORDER BY id ASC", (deck,)).fetchall()
+            else:
+                rows = conn.execute("SELECT * FROM flashcards ORDER BY id ASC").fetchall()
+            return [Flashcard(id=r["id"], deck=r["deck"], question=r["question"], answer=r["answer"],
+                             box=r["box"], next_review=r["next_review"],
+                             correct_count=r["correct_count"], incorrect_count=r["incorrect_count"]) for r in rows]
+
+    def get_flashcard_decks(self) -> List[str]:
+        with self._get_connection() as conn:
+            rows = conn.execute("SELECT DISTINCT deck FROM flashcards ORDER BY deck ASC").fetchall()
+            return [r["deck"] for r in rows if r["deck"]]
+
+    def delete_flashcard(self, card_id: int) -> bool:
+        with self._get_connection() as conn:
+            cursor = conn.cursor()
+            cursor.execute("DELETE FROM flashcards WHERE id = ?", (card_id,))
+            conn.commit()
+            return cursor.rowcount > 0
+
+    def reset_deck_reviews(self, deck: Optional[str] = None):
+        """Reset all cards or a specific deck's cards so they are immediately due for review."""
+        now_str = datetime.now().isoformat()
+        with self._get_connection() as conn:
+            if deck and deck != "All Decks":
+                conn.execute("UPDATE flashcards SET next_review = ? WHERE deck = ?", (now_str, deck))
+            else:
+                conn.execute("UPDATE flashcards SET next_review = ?", (now_str,))
+            conn.commit()
+
+    def get_flashcard_stats(self) -> Dict[str, Any]:
+        with self._get_connection() as conn:
+            total = conn.execute("SELECT COUNT(*) as count FROM flashcards").fetchone()["count"]
+            due = conn.execute("SELECT COUNT(*) as count FROM flashcards WHERE next_review <= ?", (datetime.now().isoformat(),)).fetchone()["count"]
+            boxes = {}
+            for b in range(1, 6):
+                count = conn.execute("SELECT COUNT(*) as count FROM flashcards WHERE box = ?", (b,)).fetchone()["count"]
+                boxes[f"box_{b}"] = count
+            return {"total": total, "due": due, "boxes": boxes}
 
     def update_setting(self, key: str, value: str):
         with self._get_connection() as conn:

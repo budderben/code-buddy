@@ -51,6 +51,14 @@ class DocumentSearchEngine:
             if ext in [".txt", ".md", ".csv", ".json", ".html", ".py", ".js", ".ts", ".c", ".cpp", ".h", ".java"]:
                 with open(file_path, "r", encoding="utf-8", errors="ignore") as f:
                     content = f.read(50000)  # Index first 50KB
+            elif ext == ".pdf":
+                try:
+                    from ai.pdf_summary.pdf_summarizer import PDFSummarizer
+                    summarizer = PDFSummarizer()
+                    res = summarizer.extract_pdf_text(file_path)
+                    content = res.get("full_text", "")[:50000]
+                except Exception:
+                    content = f"Document content for {os.path.basename(file_path)} [{ext}]"
             else:
                 content = f"Document content for {os.path.basename(file_path)} [{ext}]"
 

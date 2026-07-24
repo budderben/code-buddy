@@ -4,7 +4,7 @@ Displays unread emails, daily digest summaries, priority tags, meeting extractio
 """
 from PySide6.QtWidgets import (
     QWidget, QVBoxLayout, QHBoxLayout, QLabel, QPushButton, QTextEdit,
-    QListWidget, QListWidgetItem, QSplitter, QMessageBox
+    QListWidget, QListWidgetItem, QSplitter, QMessageBox, QStyle
 )
 from PySide6.QtCore import Qt
 from productivity.email.email_assistant import EmailAssistant
@@ -23,13 +23,15 @@ class EmailWidget(QWidget):
         layout.setSpacing(10)
 
         header = QHBoxLayout()
-        header.addWidget(QLabel("📧 Email Assistant & Daily Digest"))
+        header.addWidget(QLabel("Email Assistant & Daily Digest"))
 
-        btn_digest = QPushButton("📊 Daily Digest")
+        btn_digest = QPushButton("Daily Digest")
+        btn_digest.setIcon(self.style().standardIcon(QStyle.StandardPixmap.SP_FileDialogInfoView))
         btn_digest.clicked.connect(self._show_digest)
         header.addWidget(btn_digest)
 
-        btn_fetch = QPushButton("🔄 Sync Inbox")
+        btn_fetch = QPushButton("Sync Inbox")
+        btn_fetch.setIcon(self.style().standardIcon(QStyle.StandardPixmap.SP_BrowserReload))
         btn_fetch.clicked.connect(self._refresh_emails)
         header.addWidget(btn_fetch)
 
@@ -56,7 +58,7 @@ class EmailWidget(QWidget):
         self.email_list.clear()
 
         for e in self.current_emails:
-            prio_badge = "🔥 [HIGH]" if e['priority'] == 'high' else ("📌 [NORMAL]" if e['priority'] == 'normal' else "💬 [LOW]")
+            prio_badge = "[HIGH]" if e['priority'] == 'high' else ("[NORMAL]" if e['priority'] == 'normal' else "[LOW]")
             text = f"{prio_badge} {e['subject']}\nFrom: {e['sender']}"
             item = QListWidgetItem(text)
             self.email_list.addItem(item)

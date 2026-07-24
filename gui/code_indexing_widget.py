@@ -4,7 +4,7 @@ Supports indexing local project repositories, symbol search (classes, functions)
 """
 from PySide6.QtWidgets import (
     QWidget, QVBoxLayout, QHBoxLayout, QLabel, QPushButton, QLineEdit,
-    QListWidget, QListWidgetItem, QTextEdit, QSplitter, QFileDialog, QMessageBox
+    QListWidget, QListWidgetItem, QTextEdit, QSplitter, QFileDialog, QMessageBox, QStyle
 )
 from PySide6.QtCore import Qt
 from dev_tools.code_indexing.code_indexer import CodeIndexer
@@ -22,9 +22,10 @@ class CodeIndexingWidget(QWidget):
         layout.setSpacing(10)
 
         header = QHBoxLayout()
-        header.addWidget(QLabel("💻 Local Code Intelligence & Symbol Indexer"))
+        header.addWidget(QLabel("Local Code Intelligence & Symbol Indexer"))
 
-        btn_index = QPushButton("📂 Index Project Directory")
+        btn_index = QPushButton("Index Project Directory")
+        btn_index.setIcon(self.style().standardIcon(QStyle.StandardPixmap.SP_DialogOpenButton))
         btn_index.clicked.connect(self._index_project)
         header.addWidget(btn_index)
 
@@ -37,7 +38,8 @@ class CodeIndexingWidget(QWidget):
         self.search_input.returnPressed.connect(self._do_search)
         search_row.addWidget(self.search_input)
 
-        btn_search = QPushButton("🔍 Search Symbols")
+        btn_search = QPushButton("Search Symbols")
+        btn_search.setIcon(self.style().standardIcon(QStyle.StandardPixmap.SP_FileDialogListView))
         btn_search.clicked.connect(self._do_search)
         search_row.addWidget(btn_search)
 

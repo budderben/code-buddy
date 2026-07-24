@@ -1,7 +1,7 @@
 """
 ADHD Study Timer & XP Badge Widget for code-Buddy.
 """
-from PySide6.QtWidgets import QFrame, QVBoxLayout, QHBoxLayout, QLabel, QPushButton, QProgressBar
+from PySide6.QtWidgets import QFrame, QVBoxLayout, QHBoxLayout, QLabel, QPushButton, QProgressBar, QStyle
 from PySide6.QtCore import Qt, Slot
 
 from database.db_manager import DatabaseManager
@@ -23,7 +23,7 @@ class StudyWidget(QFrame):
 
         # Header with Level badge
         header = QHBoxLayout()
-        title = QLabel("🎯 Focus Pomodoro", self)
+        title = QLabel("Focus Pomodoro", self)
         title.setStyleSheet("font-weight: bold; color: #34D399; font-size: 13px;")
         header.addWidget(title)
 
@@ -47,11 +47,13 @@ class StudyWidget(QFrame):
 
         # Controls Row
         ctrl_layout = QHBoxLayout()
-        self.start_btn = QPushButton("▶ Start", self)
+        self.start_btn = QPushButton("Start", self)
+        self.start_btn.setIcon(self.style().standardIcon(QStyle.StandardPixmap.SP_MediaPlay))
         self.start_btn.clicked.connect(self._toggle_timer)
         ctrl_layout.addWidget(self.start_btn)
 
-        reset_btn = QPushButton("🔄 Reset", self)
+        reset_btn = QPushButton("Reset", self)
+        reset_btn.setIcon(self.style().standardIcon(QStyle.StandardPixmap.SP_BrowserReload))
         reset_btn.clicked.connect(self.pomodoro.reset)
         ctrl_layout.addWidget(reset_btn)
 
@@ -79,12 +81,14 @@ class StudyWidget(QFrame):
         self.update_xp_display()
 
     def _toggle_timer(self):
-        if self.start_btn.text().startswith("▶"):
+        if self.start_btn.text() == "Start":
             self.pomodoro.start()
-            self.start_btn.setText("⏸ Pause")
+            self.start_btn.setText("Pause")
+            self.start_btn.setIcon(self.style().standardIcon(QStyle.StandardPixmap.SP_MediaPause))
         else:
             self.pomodoro.pause()
-            self.start_btn.setText("▶ Start")
+            self.start_btn.setText("Start")
+            self.start_btn.setIcon(self.style().standardIcon(QStyle.StandardPixmap.SP_MediaPlay))
 
     @Slot(int, int)
     def _on_tick(self, mins: int, secs: int):
@@ -92,7 +96,8 @@ class StudyWidget(QFrame):
 
     @Slot(str, int)
     def _on_session_completed(self, status: str, xp: int):
-        self.start_btn.setText("▶ Start")
+        self.start_btn.setText("Start")
+        self.start_btn.setIcon(self.style().standardIcon(QStyle.StandardPixmap.SP_MediaPlay))
         self.update_xp_display()
 
     def update_xp_display(self):

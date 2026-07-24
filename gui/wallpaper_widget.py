@@ -4,7 +4,7 @@ Supports generating wallpapers from text prompts, preset categories, wallpaper g
 """
 from PySide6.QtWidgets import (
     QWidget, QVBoxLayout, QHBoxLayout, QLabel, QPushButton, QLineEdit,
-    QComboBox, QListWidget, QListWidgetItem, QMessageBox
+    QComboBox, QListWidget, QListWidgetItem, QMessageBox, QStyle
 )
 from PySide6.QtCore import Qt
 from PySide6.QtGui import QPixmap
@@ -23,7 +23,7 @@ class WallpaperWidget(QWidget):
         layout.setSpacing(10)
 
         header = QHBoxLayout()
-        header.addWidget(QLabel("🎨 AI & Procedural Wallpaper Generator"))
+        header.addWidget(QLabel("AI & Procedural Wallpaper Generator"))
         layout.addLayout(header)
 
         # Generation Bar
@@ -37,7 +37,8 @@ class WallpaperWidget(QWidget):
         self.theme_combo.addItems(["Coding", "Minimalist", "Nature", "Cyberpunk", "Anime", "Abstract", "Seasonal", "Productivity"])
         gen_row.addWidget(self.theme_combo)
 
-        btn_gen = QPushButton("✨ Generate")
+        btn_gen = QPushButton("Generate")
+        btn_gen.setIcon(self.style().standardIcon(QStyle.StandardPixmap.SP_DesktopIcon))
         btn_gen.clicked.connect(self._generate)
         gen_row.addWidget(btn_gen)
 
@@ -50,7 +51,8 @@ class WallpaperWidget(QWidget):
         layout.addWidget(self.preview_label)
 
         action_row = QHBoxLayout()
-        btn_set_bg = QPushButton("🖼️ Set as System Wallpaper")
+        btn_set_bg = QPushButton("Set as System Wallpaper")
+        btn_set_bg.setIcon(self.style().standardIcon(QStyle.StandardPixmap.SP_DesktopIcon))
         btn_set_bg.clicked.connect(self._set_wallpaper)
         action_row.addWidget(btn_set_bg)
 

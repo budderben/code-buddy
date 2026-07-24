@@ -4,7 +4,7 @@ Displays catalog items, ratings, screenshots, digital signature status, and 1-cl
 """
 from PySide6.QtWidgets import (
     QWidget, QVBoxLayout, QHBoxLayout, QLabel, QPushButton, QLineEdit,
-    QListWidget, QListWidgetItem, QComboBox, QTextEdit, QSplitter, QMessageBox
+    QListWidget, QListWidgetItem, QComboBox, QTextEdit, QSplitter, QMessageBox, QStyle
 )
 from PySide6.QtCore import Qt
 from plugins.marketplace.marketplace_manager import MarketplaceManager
@@ -23,7 +23,7 @@ class MarketplaceWidget(QWidget):
         layout.setSpacing(10)
 
         header = QHBoxLayout()
-        header.addWidget(QLabel("🛒 Theme & Extension Marketplace"))
+        header.addWidget(QLabel("Theme & Extension Marketplace"))
 
         header.addWidget(QLabel("Filter:"))
         self.cat_combo = QComboBox()
@@ -31,7 +31,8 @@ class MarketplaceWidget(QWidget):
         self.cat_combo.currentIndexChanged.connect(self.refresh_catalog)
         header.addWidget(self.cat_combo)
 
-        btn_refresh = QPushButton("🔄 Refresh Catalog")
+        btn_refresh = QPushButton("Refresh Catalog")
+        btn_refresh.setIcon(self.style().standardIcon(QStyle.StandardPixmap.SP_BrowserReload))
         btn_refresh.clicked.connect(self.refresh_catalog)
         header.addWidget(btn_refresh)
 
@@ -51,7 +52,8 @@ class MarketplaceWidget(QWidget):
         self.detail_text.setPlaceholderText("Select an item from the marketplace to view details, ratings, and digital signature status...")
         right_layout.addWidget(self.detail_text)
 
-        self.btn_install = QPushButton("📥 Install Item")
+        self.btn_install = QPushButton("Install Item")
+        self.btn_install.setIcon(self.style().standardIcon(QStyle.StandardPixmap.SP_DialogSaveButton))
         self.btn_install.clicked.connect(self._toggle_install)
         right_layout.addWidget(self.btn_install)
 
@@ -68,8 +70,8 @@ class MarketplaceWidget(QWidget):
 
         self.item_list.clear()
         for it in self.current_items:
-            status = "✅ Installed" if it.is_installed else "📥 Available"
-            text = f"⭐ {it.name} v{it.version} ({it.rating} ★)\nCategory: {it.category.upper()} | {status}"
+            status = "[Installed]" if it.is_installed else "[Available]"
+            text = f"{it.name} v{it.version} (Rating: {it.rating})\nCategory: {it.category.upper()} | {status}"
             item = QListWidgetItem(text)
             self.item_list.addItem(item)
 
@@ -81,15 +83,17 @@ class MarketplaceWidget(QWidget):
             out += f"- **Category**: {it.category.upper()}\n"
             out += f"- **Version**: {it.version}\n"
             out += f"- **Author**: {it.author}\n"
-            out += f"- **Rating**: {it.rating} / 5.0 ★\n"
+            out += f"- **Rating**: {it.rating} / 5.0\n"
             out += f"- **Digital Signature**: Verified Safe ({it.signature})\n\n"
             out += f"**Description**:\n{it.description}\n"
             self.detail_text.setText(out)
 
             if it.is_installed:
-                self.btn_install.setText("❌ Uninstall Item")
+                self.btn_install.setText("Uninstall Item")
+                self.btn_install.setIcon(self.style().standardIcon(QStyle.StandardPixmap.SP_TrashIcon))
             else:
-                self.btn_install.setText("📥 Install Item")
+                self.btn_install.setText("Install Item")
+                self.btn_install.setIcon(self.style().standardIcon(QStyle.StandardPixmap.SP_DialogSaveButton))
 
     def _toggle_install(self):
         row = self.item_list.currentRow()

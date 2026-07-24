@@ -5,7 +5,7 @@ Displays daily agenda, upcoming deadlines, event creation dialog, countdown time
 from PySide6.QtWidgets import (
     QWidget, QVBoxLayout, QHBoxLayout, QLabel, QPushButton, QLineEdit,
     QListWidget, QListWidgetItem, QCalendarWidget, QDialog, QFormLayout,
-    QComboBox, QTimeEdit, QMessageBox, QSplitter
+    QComboBox, QTimeEdit, QMessageBox, QSplitter, QStyle
 )
 from PySide6.QtCore import Qt, QDate, QTime, QDateTime
 from productivity.calendar.calendar_manager import CalendarManager
@@ -25,13 +25,15 @@ class CalendarWidget(QWidget):
         layout.setSpacing(10)
 
         header = QHBoxLayout()
-        header.addWidget(QLabel("📅 Productivity Calendar & Daily Agenda"))
+        header.addWidget(QLabel("Productivity Calendar & Daily Agenda"))
 
-        btn_add = QPushButton("➕ Add Event")
+        btn_add = QPushButton("Add Event")
+        btn_add.setIcon(self.style().standardIcon(QStyle.StandardPixmap.SP_FileDialogNewFolder))
         btn_add.clicked.connect(self._open_add_dialog)
         header.addWidget(btn_add)
 
-        btn_check = QPushButton("🔔 Check Reminders")
+        btn_check = QPushButton("Check Reminders")
+        btn_check.setIcon(self.style().standardIcon(QStyle.StandardPixmap.SP_MessageBoxInformation))
         btn_check.clicked.connect(self._check_reminders)
         header.addWidget(btn_check)
 
@@ -60,7 +62,7 @@ class CalendarWidget(QWidget):
         for ev in events:
             if ev.start_time.startswith(selected_date):
                 found = True
-                text = f"📌 {ev.title} ({ev.start_time[11:16]})\n   Category: {ev.category} | Location: {ev.location or 'N/A'}"
+                text = f"{ev.title} ({ev.start_time[11:16]})\n   Category: {ev.category} | Location: {ev.location or 'N/A'}"
                 item = QListWidgetItem(text)
                 self.event_list.addItem(item)
 

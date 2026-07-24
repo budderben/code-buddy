@@ -4,7 +4,7 @@ Allows instant switching between 9 companions, editing colors, hats, glasses, ac
 """
 from PySide6.QtWidgets import (
     QWidget, QVBoxLayout, QHBoxLayout, QLabel, QPushButton, QLineEdit,
-    QComboBox, QCheckBox, QSlider, QFileDialog, QMessageBox, QFrame, QSplitter
+    QComboBox, QCheckBox, QSlider, QFileDialog, QMessageBox, QFrame, QSplitter, QStyle
 )
 from PySide6.QtCore import Qt
 
@@ -26,7 +26,7 @@ class CharacterCustomizerWidget(QWidget):
         layout.setSpacing(10)
 
         header = QHBoxLayout()
-        header.addWidget(QLabel("🎭 Multi-Character Companion & Customizer"))
+        header.addWidget(QLabel("Multi-Character Companion & Customizer"))
         layout.addLayout(header)
 
         # Character Selector Dropdown
@@ -38,7 +38,8 @@ class CharacterCustomizerWidget(QWidget):
         self.char_combo.currentIndexChanged.connect(self._on_character_changed)
         char_row.addWidget(self.char_combo)
 
-        btn_switch = QPushButton("✨ Switch Companion")
+        btn_switch = QPushButton("Switch Companion")
+        btn_switch.setIcon(self.style().standardIcon(QStyle.StandardPixmap.SP_TitleBarMenuButton))
         btn_switch.clicked.connect(self._switch_companion)
         char_row.addWidget(btn_switch)
 

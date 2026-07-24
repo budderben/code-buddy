@@ -27,7 +27,7 @@ class NotificationToast(QWidget):
         """)
         panel_layout = QVBoxLayout(panel)
 
-        title_lbl = QLabel(f"🤖 <b>{title}</b>", panel)
+        title_lbl = QLabel(f"<b>{title}</b>", panel)
         title_lbl.setStyleSheet("color: #A78BFA; font-size: 13px;")
         panel_layout.addWidget(title_lbl)
 

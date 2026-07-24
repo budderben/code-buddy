@@ -4,7 +4,7 @@ Displays voice command recognition box, safety confirmation modal, dedicated ter
 """
 from PySide6.QtWidgets import (
     QWidget, QVBoxLayout, QHBoxLayout, QLabel, QPushButton, QLineEdit,
-    QTextEdit, QListWidget, QListWidgetItem, QMessageBox
+    QTextEdit, QListWidget, QListWidgetItem, QMessageBox, QStyle
 )
 from PySide6.QtCore import Qt
 from voice.voice_terminal import VoiceTerminalEngine
@@ -22,9 +22,10 @@ class VoiceTerminalWidget(QWidget):
         layout.setSpacing(10)
 
         header = QHBoxLayout()
-        header.addWidget(QLabel("🎤 Voice-Controlled Terminal & Shell Operator"))
+        header.addWidget(QLabel("Voice-Controlled Terminal & Shell Operator"))
 
-        btn_mic = QPushButton("🎙️ Speak Command")
+        btn_mic = QPushButton("Speak Command")
+        btn_mic.setIcon(self.style().standardIcon(QStyle.StandardPixmap.SP_MediaVolume))
         btn_mic.clicked.connect(self._simulate_voice_input)
         header.addWidget(btn_mic)
 
@@ -37,21 +38,22 @@ class VoiceTerminalWidget(QWidget):
         self.cmd_input.returnPressed.connect(self._process_command)
         input_row.addWidget(self.cmd_input)
 
-        btn_exec = QPushButton("⚡ Execute")
+        btn_exec = QPushButton("Execute")
+        btn_exec.setIcon(self.style().standardIcon(QStyle.StandardPixmap.SP_DialogApplyButton))
         btn_exec.clicked.connect(self._process_command)
         input_row.addWidget(btn_exec)
 
         layout.addLayout(input_row)
 
         # Terminal Output Console
-        layout.addWidget(QLabel("💻 Dedicated Terminal Console Output:"))
+        layout.addWidget(QLabel("Dedicated Terminal Console Output:"))
         self.terminal_console = QTextEdit()
         self.terminal_console.setReadOnly(True)
         self.terminal_console.setStyleSheet("background-color: #0F172A; color: #38BDF8; font-family: monospace; font-size: 13px;")
         layout.addWidget(self.terminal_console)
 
         # Command History List
-        layout.addWidget(QLabel("📜 Execution History:"))
+        layout.addWidget(QLabel("Execution History:"))
         self.history_list = QListWidget()
         layout.addWidget(self.history_list)
 

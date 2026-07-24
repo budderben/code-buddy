@@ -3,7 +3,7 @@ Daily Motivational Messages Widget for code-Buddy Dashboard.
 Provides encouragement quote generation, category filters, and companion notification triggers.
 """
 from PySide6.QtWidgets import (
-    QWidget, QVBoxLayout, QHBoxLayout, QLabel, QPushButton, QComboBox, QFrame
+    QWidget, QVBoxLayout, QHBoxLayout, QLabel, QPushButton, QComboBox, QFrame, QStyle
 )
 from PySide6.QtCore import Qt
 
@@ -23,14 +23,15 @@ class MotivationWidget(QWidget):
         layout.setSpacing(12)
 
         header = QHBoxLayout()
-        header.addWidget(QLabel("💡 Daily Motivation & Focus Mindset"))
+        header.addWidget(QLabel("Daily Motivation & Focus Mindset"))
 
         header.addWidget(QLabel("Category:"))
         self.cat_combo = QComboBox()
         self.cat_combo.addItems(["Coding", "Studying", "Productivity", "Health", "Creativity", "Focus", "Mindfulness"])
         header.addWidget(self.cat_combo)
 
-        btn_gen = QPushButton("✨ New Quote")
+        btn_gen = QPushButton("New Quote")
+        btn_gen.setIcon(self.style().standardIcon(QStyle.StandardPixmap.SP_BrowserReload))
         btn_gen.clicked.connect(self._refresh_quote)
         header.addWidget(btn_gen)
 
@@ -50,7 +51,8 @@ class MotivationWidget(QWidget):
         self.quote_label.setStyleSheet("font-size: 16px; font-style: italic; color: #F3F4F6; margin-top: 6px;")
         card_layout.addWidget(self.quote_label)
 
-        btn_say = QPushButton("🗣️ Tell Companion")
+        btn_say = QPushButton("Tell Companion")
+        btn_say.setIcon(self.style().standardIcon(QStyle.StandardPixmap.SP_MessageBoxInformation))
         btn_say.clicked.connect(self._say_to_pet)
         card_layout.addWidget(btn_say, alignment=Qt.AlignRight)
 

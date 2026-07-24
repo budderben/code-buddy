@@ -44,8 +44,11 @@ class SettingsDialog(QDialog):
         self.topmost_cb.setChecked(True)
         gen_layout.addWidget(self.topmost_cb)
 
+        from PySide6.QtWidgets import QStyle
+
         gen_layout.addStretch()
-        self.tabs.addTab(gen_tab, "🎨 General")
+        idx_gen = self.tabs.addTab(gen_tab, "General")
+        self.tabs.setTabIcon(idx_gen, self.style().standardIcon(QStyle.StandardPixmap.SP_DesktopIcon))
 
         # Tab 2: AI & Ollama
         ai_tab = QWidget()
@@ -65,7 +68,8 @@ class SettingsDialog(QDialog):
         ai_layout.addLayout(model_row)
 
         ai_layout.addStretch()
-        self.tabs.addTab(ai_tab, "🤖 AI & Models")
+        idx_ai = self.tabs.addTab(ai_tab, "AI & Models")
+        self.tabs.setTabIcon(idx_ai, self.style().standardIcon(QStyle.StandardPixmap.SP_FileDialogInfoView))
 
         # Tab 3: Voice & Audio
         voice_tab = QWidget()
@@ -87,7 +91,8 @@ class SettingsDialog(QDialog):
         voice_layout.addLayout(engine_row)
 
         voice_layout.addStretch()
-        self.tabs.addTab(voice_tab, "🎤 Voice & Audio")
+        idx_voice = self.tabs.addTab(voice_tab, "Voice & Audio")
+        self.tabs.setTabIcon(idx_voice, self.style().standardIcon(QStyle.StandardPixmap.SP_MediaVolume))
 
         # Tab 4: Plugins
         plugins_tab = QWidget()
@@ -105,29 +110,33 @@ class SettingsDialog(QDialog):
             plugins_layout.addWidget(no_p)
 
         plugins_layout.addStretch()
-        self.tabs.addTab(plugins_tab, "🔌 Plugins")
+        idx_plug = self.tabs.addTab(plugins_tab, "Plugins")
+        self.tabs.setTabIcon(idx_plug, self.style().standardIcon(QStyle.StandardPixmap.SP_CommandLink))
 
         # Tab 5: Backup & Security
         backup_tab = QWidget()
         backup_layout = QVBoxLayout(backup_tab)
         backup_layout.setSpacing(12)
 
-        btn_backup = QPushButton("💾 Backup Database", backup_tab)
+        btn_backup = QPushButton("Backup Database", backup_tab)
+        btn_backup.setIcon(self.style().standardIcon(QStyle.StandardPixmap.SP_DialogSaveButton))
         btn_backup.clicked.connect(self._backup_db)
         backup_layout.addWidget(btn_backup)
 
-        btn_restore = QPushButton("📂 Restore Database", backup_tab)
+        btn_restore = QPushButton("Restore Database", backup_tab)
+        btn_restore.setIcon(self.style().standardIcon(QStyle.StandardPixmap.SP_DialogOpenButton))
         btn_restore.clicked.connect(self._restore_db)
         backup_layout.addWidget(btn_restore)
 
         backup_layout.addStretch()
-        self.tabs.addTab(backup_tab, "🔒 Backup & Privacy")
+        idx_back = self.tabs.addTab(backup_tab, "Backup & Privacy")
+        self.tabs.setTabIcon(idx_back, self.style().standardIcon(QStyle.StandardPixmap.SP_DialogSaveButton))
 
         layout.addWidget(self.tabs)
 
-
         # Save Button
         save_btn = QPushButton("Save Settings", self)
+        save_btn.setIcon(self.style().standardIcon(QStyle.StandardPixmap.SP_DialogApplyButton))
         save_btn.clicked.connect(self._save_settings)
         layout.addWidget(save_btn)
 

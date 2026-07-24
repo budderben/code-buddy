@@ -4,7 +4,7 @@ Supports loading local PDFs, multi-style AI summaries, passage highlighting, doc
 """
 from PySide6.QtWidgets import (
     QWidget, QVBoxLayout, QHBoxLayout, QLabel, QPushButton, QTextEdit,
-    QComboBox, QFileDialog, QMessageBox, QLineEdit, QSplitter
+    QComboBox, QFileDialog, QMessageBox, QLineEdit, QSplitter, QStyle
 )
 from PySide6.QtCore import Qt
 
@@ -25,9 +25,10 @@ class PDFWidget(QWidget):
 
         # Header controls
         header = QHBoxLayout()
-        header.addWidget(QLabel("📄 AI PDF Summarization & Revision Notes"))
+        header.addWidget(QLabel("AI PDF Summarization & Revision Notes"))
 
-        btn_open = QPushButton("📁 Load PDF File")
+        btn_open = QPushButton("Load PDF File")
+        btn_open.setIcon(self.style().standardIcon(QStyle.StandardPixmap.SP_DialogOpenButton))
         btn_open.clicked.connect(self._load_pdf)
         header.addWidget(btn_open)
 
@@ -48,11 +49,13 @@ class PDFWidget(QWidget):
         self.length_combo.addItems(["Short", "Medium", "Detailed"])
         opts_bar.addWidget(self.length_combo)
 
-        btn_sum = QPushButton("⚡ Summarize PDF")
+        btn_sum = QPushButton("Summarize PDF")
+        btn_sum.setIcon(self.style().standardIcon(QStyle.StandardPixmap.SP_FileDialogInfoView))
         btn_sum.clicked.connect(self._summarize)
         opts_bar.addWidget(btn_sum)
 
-        btn_fc = QPushButton("🎴 Generate Flashcards")
+        btn_fc = QPushButton("Generate Flashcards")
+        btn_fc.setIcon(self.style().standardIcon(QStyle.StandardPixmap.SP_FileDialogDetailedView))
         btn_fc.clicked.connect(self._generate_cards)
         opts_bar.addWidget(btn_fc)
 
@@ -82,7 +85,7 @@ class PDFWidget(QWidget):
         right_box = QWidget()
         right_layout = QVBoxLayout(right_box)
         right_layout.setContentsMargins(0, 0, 0, 0)
-        right_layout.addWidget(QLabel("🤖 AI Generated Summary & Citations"))
+        right_layout.addWidget(QLabel("AI Generated Summary & Citations"))
         
         self.summary_text_area = QTextEdit()
         self.summary_text_area.setPlaceholderText("Summary results will appear here...")
@@ -112,7 +115,7 @@ class PDFWidget(QWidget):
         length = self.length_combo.currentText()
         res = self.summarizer.generate_summary(self.current_pdf_data["full_text"], summary_style=style, length=length)
 
-        out = res["summary"] + "\n\n### 📌 Citations & Passages:\n"
+        out = res["summary"] + "\n\n### Citations & Passages:\n"
         for cit in res.get("citations", []):
             out += f"- Page {cit['page']}: \"{cit['passage']}\"\n"
 

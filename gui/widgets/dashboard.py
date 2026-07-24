@@ -82,7 +82,9 @@ class DashboardOverlay(QMainWindow):
         self.task_entry.returnPressed.connect(self._add_task)
         task_input_row.addWidget(self.task_entry)
 
-        add_task_btn = QPushButton("➕ Add", tasks_tab)
+        from PySide6.QtWidgets import QStyle
+        add_task_btn = QPushButton("Add Task", tasks_tab)
+        add_task_btn.setIcon(self.style().standardIcon(QStyle.StandardPixmap.SP_FileDialogNewFolder))
         add_task_btn.clicked.connect(self._add_task)
         task_input_row.addWidget(add_task_btn)
 
@@ -91,62 +93,66 @@ class DashboardOverlay(QMainWindow):
         self.task_list = QListWidget(tasks_tab)
         tasks_layout.addWidget(self.task_list)
 
-        tabs.addTab(tasks_tab, "📋 Tasks & Goals")
+        idx_tasks = tabs.addTab(tasks_tab, "Tasks & Goals")
+        tabs.setTabIcon(idx_tasks, self.style().standardIcon(QStyle.StandardPixmap.SP_FileDialogDetailedView))
 
         # --- Flashcards Tab ---
-        cards_tab = QWidget()
-        cards_layout = QVBoxLayout(cards_tab)
-        cards_layout.setContentsMargins(12, 12, 12, 12)
-
-        self.card_q_label = QLabel("Click 'Next Card' to start study session", cards_tab)
-        self.card_q_label.setWordWrap(True)
-        self.card_q_label.setStyleSheet("font-size: 16px; font-weight: bold; color: #A78BFA; margin-bottom: 8px;")
-        cards_layout.addWidget(self.card_q_label)
-
-        self.card_a_label = QLabel("", cards_tab)
-        self.card_a_label.setWordWrap(True)
-        self.card_a_label.setStyleSheet("font-size: 14px; color: #34D399; margin-bottom: 16px;")
-        cards_layout.addWidget(self.card_a_label)
-
-        card_btn_row = QHBoxLayout()
-        self.show_ans_btn = QPushButton("👁️ Show Answer", cards_tab)
-        self.show_ans_btn.clicked.connect(self._show_card_answer)
-        card_btn_row.addWidget(self.show_ans_btn)
-
-        self.easy_btn = QPushButton("✅ Remembered (+15 XP)", cards_tab)
-        self.easy_btn.clicked.connect(lambda: self._answer_card(True))
-        card_btn_row.addWidget(self.easy_btn)
-
-        self.hard_btn = QPushButton("❌ Forgot", cards_tab)
-        self.hard_btn.clicked.connect(lambda: self._answer_card(False))
-        card_btn_row.addWidget(self.hard_btn)
-
-        cards_layout.addLayout(card_btn_row)
-        cards_layout.addStretch()
-
-        tabs.addTab(cards_tab, "🎴 Flashcards")
+        from .flashcard_widget import FlashcardWidget
+        self.flashcard_widget = FlashcardWidget(self.db, self.study_mgr, self)
+        self.flashcard_widget.xp_gained.connect(lambda xp: self.study_widget.update_xp_display())
+        idx_cards = tabs.addTab(self.flashcard_widget, "Flashcards")
+        tabs.setTabIcon(idx_cards, self.style().standardIcon(QStyle.StandardPixmap.SP_FileDialogDetailedView))
 
         # --- AI Modules Tabs ---
-        tabs.addTab(DocumentSearchWidget(self.db, self), "🔍 Search")
-        tabs.addTab(PDFWidget(self.db, self), "📄 PDF Summary")
-        tabs.addTab(OCRWidget(self.db, self), "🖼️ OCR")
-        tabs.addTab(ImageCaptionWidget(self.db, self), "👁️ Vision")
+        idx_search = tabs.addTab(DocumentSearchWidget(self.db, self), "Search")
+        tabs.setTabIcon(idx_search, self.style().standardIcon(QStyle.StandardPixmap.SP_FileDialogListView))
+
+        idx_pdf = tabs.addTab(PDFWidget(self.db, self), "PDF Summary")
+        tabs.setTabIcon(idx_pdf, self.style().standardIcon(QStyle.StandardPixmap.SP_FileIcon))
+
+        idx_ocr = tabs.addTab(OCRWidget(self.db, self), "OCR")
+        tabs.setTabIcon(idx_ocr, self.style().standardIcon(QStyle.StandardPixmap.SP_FileDialogContentsView))
+
+        idx_vision = tabs.addTab(ImageCaptionWidget(self.db, self), "Vision")
+        tabs.setTabIcon(idx_vision, self.style().standardIcon(QStyle.StandardPixmap.SP_FileDialogInfoView))
 
         # --- Productivity & Dev Tools Tabs ---
-        tabs.addTab(CalendarWidget(self.db, self.pet, self), "📅 Calendar")
-        tabs.addTab(EmailWidget(self.db, self), "📧 Email")
-        tabs.addTab(DockerWidget(self.db, self), "🐳 Docker")
-        tabs.addTab(GitHubWidget(self.db, self), "🐙 GitHub")
-        tabs.addTab(CodeIndexingWidget(self.db, self), "💻 Code Index")
-        tabs.addTab(VoiceTerminalWidget(self.db, self), "🎤 Voice Terminal")
+        idx_cal = tabs.addTab(CalendarWidget(self.db, self.pet, self), "Calendar")
+        tabs.setTabIcon(idx_cal, self.style().standardIcon(QStyle.StandardPixmap.SP_FileDialogStart))
+
+        idx_email = tabs.addTab(EmailWidget(self.db, self), "Email")
+        tabs.setTabIcon(idx_email, self.style().standardIcon(QStyle.StandardPixmap.SP_MessageBoxInformation))
+
+        idx_docker = tabs.addTab(DockerWidget(self.db, self), "Docker")
+        tabs.setTabIcon(idx_docker, self.style().standardIcon(QStyle.StandardPixmap.SP_ComputerIcon))
+
+        idx_gh = tabs.addTab(GitHubWidget(self.db, self), "GitHub")
+        tabs.setTabIcon(idx_gh, self.style().standardIcon(QStyle.StandardPixmap.SP_DriveNetIcon))
+
+        idx_code = tabs.addTab(CodeIndexingWidget(self.db, self), "Code Index")
+        tabs.setTabIcon(idx_code, self.style().standardIcon(QStyle.StandardPixmap.SP_FileIcon))
+
+        idx_voice = tabs.addTab(VoiceTerminalWidget(self.db, self), "Voice Terminal")
+        tabs.setTabIcon(idx_voice, self.style().standardIcon(QStyle.StandardPixmap.SP_MediaVolume))
 
         # --- Personalization & Gamification Tabs ---
-        tabs.addTab(WallpaperWidget(self.db, self), "🎨 Wallpapers")
-        tabs.addTab(MotivationWidget(self.db, self.pet, self), "💡 Motivation")
-        tabs.addTab(CharacterCustomizerWidget(self.db, self.pet, self), "🎭 Companions")
-        tabs.addTab(SeasonalWidget(self), "❄️ Seasons")
-        tabs.addTab(AchievementWidget(self.db, self.pet, self), "🏆 Achievements")
-        tabs.addTab(MarketplaceWidget(self.db, self), "🛒 Marketplace")
+        idx_wall = tabs.addTab(WallpaperWidget(self.db, self), "Wallpapers")
+        tabs.setTabIcon(idx_wall, self.style().standardIcon(QStyle.StandardPixmap.SP_DesktopIcon))
+
+        idx_mot = tabs.addTab(MotivationWidget(self.db, self.pet, self), "Motivation")
+        tabs.setTabIcon(idx_mot, self.style().standardIcon(QStyle.StandardPixmap.SP_MessageBoxInformation))
+
+        idx_comp = tabs.addTab(CharacterCustomizerWidget(self.db, self.pet, self), "Companions")
+        tabs.setTabIcon(idx_comp, self.style().standardIcon(QStyle.StandardPixmap.SP_TitleBarMenuButton))
+
+        idx_seas = tabs.addTab(SeasonalWidget(self), "Seasons")
+        tabs.setTabIcon(idx_seas, self.style().standardIcon(QStyle.StandardPixmap.SP_FileDialogStart))
+
+        idx_ach = tabs.addTab(AchievementWidget(self.db, self.pet, self), "Achievements")
+        tabs.setTabIcon(idx_ach, self.style().standardIcon(QStyle.StandardPixmap.SP_DialogApplyButton))
+
+        idx_mkt = tabs.addTab(MarketplaceWidget(self.db, self), "Marketplace")
+        tabs.setTabIcon(idx_mkt, self.style().standardIcon(QStyle.StandardPixmap.SP_DriveHDIcon))
 
         # --- Plugins Tab ---
         plugins_tab = QWidget()
@@ -173,7 +179,8 @@ class DashboardOverlay(QMainWindow):
         scroll.setWidget(scroll_content)
         plugins_layout.addWidget(scroll)
 
-        tabs.addTab(plugins_tab, "🔌 Plugins")
+        idx_plug = tabs.addTab(plugins_tab, "Plugins")
+        tabs.setTabIcon(idx_plug, self.style().standardIcon(QStyle.StandardPixmap.SP_CommandLink))
 
         main_layout.addWidget(tabs, stretch=3)
 
@@ -203,32 +210,5 @@ class DashboardOverlay(QMainWindow):
             self.refresh_tasks()
 
     def refresh_flashcards(self):
-        self.current_due_cards = self.db.get_due_flashcards()
-        if self.current_due_cards:
-            self.current_card_index = 0
-            self._display_current_card()
-        else:
-            self.card_q_label.setText("🎉 All reviewed! No due flashcards right now.")
-            self.card_a_label.setText("")
-
-    def _display_current_card(self):
-        if 0 <= self.current_card_index < len(self.current_due_cards):
-            card = self.current_due_cards[self.current_card_index]
-            self.card_q_label.setText(f"Question: {card.question}")
-            self.card_a_label.setText("")
-
-    def _show_card_answer(self):
-        if 0 <= self.current_card_index < len(self.current_due_cards):
-            card = self.current_due_cards[self.current_card_index]
-            self.card_a_label.setText(f"Answer: {card.answer}")
-
-    def _answer_card(self, remembered: bool):
-        if 0 <= self.current_card_index < len(self.current_due_cards):
-            card = self.current_due_cards[self.current_card_index]
-            self.study_mgr.review_card(card.id, remembered)
-            self.current_card_index += 1
-            if self.current_card_index < len(self.current_due_cards):
-                self._display_current_card()
-            else:
-                self.refresh_flashcards()
-            self.study_widget.update_xp_display()
+        if hasattr(self, "flashcard_widget"):
+            self.flashcard_widget.refresh_cards()

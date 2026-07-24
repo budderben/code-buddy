@@ -4,7 +4,7 @@ Supports drag-and-drop image analysis, prompt presets (Caption, Objects, UI Elem
 """
 from PySide6.QtWidgets import (
     QWidget, QVBoxLayout, QHBoxLayout, QLabel, QPushButton, QTextEdit,
-    QComboBox, QFileDialog, QMessageBox, QSplitter
+    QComboBox, QFileDialog, QMessageBox, QSplitter, QStyle
 )
 from PySide6.QtCore import Qt
 from PySide6.QtGui import QPixmap, QImage
@@ -28,7 +28,7 @@ class ImageCaptionWidget(QWidget):
 
         # Header controls
         header = QHBoxLayout()
-        header.addWidget(QLabel("🖼️ Local AI Image Understanding & Captioning"))
+        header.addWidget(QLabel("Local AI Image Understanding & Captioning"))
 
         header.addWidget(QLabel("Analysis Mode:"))
         self.mode_combo = QComboBox()
@@ -38,11 +38,13 @@ class ImageCaptionWidget(QWidget):
         ])
         header.addWidget(self.mode_combo)
 
-        btn_open = QPushButton("📁 Load Image")
+        btn_open = QPushButton("Load Image")
+        btn_open.setIcon(self.style().standardIcon(QStyle.StandardPixmap.SP_DialogOpenButton))
         btn_open.clicked.connect(self._browse_image)
         header.addWidget(btn_open)
 
-        btn_run = QPushButton("⚡ Analyze Image")
+        btn_run = QPushButton("Analyze Image")
+        btn_run.setIcon(self.style().standardIcon(QStyle.StandardPixmap.SP_FileDialogInfoView))
         btn_run.clicked.connect(self._analyze)
         header.addWidget(btn_run)
 
@@ -52,7 +54,7 @@ class ImageCaptionWidget(QWidget):
         splitter = QSplitter(Qt.Horizontal)
 
         # Left = Image Preview Box
-        self.preview_label = QLabel("📥 Drag & Drop Image Here\n(PNG, JPG, BMP, WEBP, TIFF)", self)
+        self.preview_label = QLabel("Drag & Drop Image Here\n(PNG, JPG, BMP, WEBP, TIFF)", self)
         self.preview_label.setAlignment(Qt.AlignCenter)
         self.preview_label.setStyleSheet("border: 2px dashed #7C3AED; border-radius: 8px; color: #A78BFA; background: rgba(124, 58, 237, 0.1); font-size: 14px;")
         splitter.addWidget(self.preview_label)

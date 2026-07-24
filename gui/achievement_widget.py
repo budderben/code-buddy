@@ -4,7 +4,7 @@ Displays profile level banner, grid of unlocked and locked badges with progress 
 """
 from PySide6.QtWidgets import (
     QWidget, QVBoxLayout, QHBoxLayout, QLabel, QPushButton, QProgressBar,
-    QListWidget, QListWidgetItem, QFrame, QMessageBox
+    QListWidget, QListWidgetItem, QFrame, QMessageBox, QStyle
 )
 from PySide6.QtCore import Qt
 from gamification.achievement_manager import AchievementManager
@@ -28,7 +28,7 @@ class AchievementWidget(QWidget):
         banner.setStyleSheet("background: linear-gradient(135deg, #7C3AED, #3B82F6); border-radius: 10px; padding: 14px;")
         banner_layout = QVBoxLayout(banner)
 
-        self.level_label = QLabel("🏆 Level 1 Productivity Champion", banner)
+        self.level_label = QLabel("Level 1 Productivity Champion", banner)
         self.level_label.setStyleSheet("font-size: 18px; font-weight: bold; color: #FFFFFF;")
         banner_layout.addWidget(self.level_label)
 
@@ -41,9 +41,10 @@ class AchievementWidget(QWidget):
         layout.addWidget(banner)
 
         header = QHBoxLayout()
-        header.addWidget(QLabel("🏅 Badges & Achievements"))
+        header.addWidget(QLabel("Badges & Achievements"))
 
-        btn_test_unlock = QPushButton("⚡ Test Unlock")
+        btn_test_unlock = QPushButton("Test Unlock")
+        btn_test_unlock.setIcon(self.style().standardIcon(QStyle.StandardPixmap.SP_DialogApplyButton))
         btn_test_unlock.clicked.connect(self._test_unlock)
         header.addWidget(btn_test_unlock)
 
@@ -54,7 +55,7 @@ class AchievementWidget(QWidget):
 
     def refresh_display(self):
         lvl_data = self.manager.calculate_level()
-        self.level_label.setText(f"🏆 Level {lvl_data['level']} Productivity Champion ({lvl_data['total_xp']} Total XP)")
+        self.level_label.setText(f"Level {lvl_data['level']} Productivity Champion ({lvl_data['total_xp']} Total XP)")
         self.xp_bar.setValue(lvl_data['xp_in_level'])
 
         achievements = self.manager.get_achievements()

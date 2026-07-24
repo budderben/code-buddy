@@ -4,7 +4,7 @@ Enables folder indexing, keyword & semantic document search, previewing, and dup
 """
 from PySide6.QtWidgets import (
     QWidget, QVBoxLayout, QHBoxLayout, QLabel, QPushButton, QLineEdit,
-    QListWidget, QListWidgetItem, QTextEdit, QSplitter, QCheckBox, QFileDialog, QMessageBox
+    QListWidget, QListWidgetItem, QTextEdit, QSplitter, QCheckBox, QFileDialog, QMessageBox, QStyle
 )
 from PySide6.QtCore import Qt
 from ai.document_search.doc_search_engine import DocumentSearchEngine
@@ -23,17 +23,20 @@ class DocumentSearchWidget(QWidget):
 
         # Header controls
         header = QHBoxLayout()
-        header.addWidget(QLabel("🔍 Local Document & Semantic Search"))
+        header.addWidget(QLabel("Local Document & Semantic Search"))
 
-        btn_index_folder = QPushButton("📂 Index Folder")
+        btn_index_folder = QPushButton("Index Folder")
+        btn_index_folder.setIcon(self.style().standardIcon(QStyle.StandardPixmap.SP_DialogOpenButton))
         btn_index_folder.clicked.connect(self._index_folder)
         header.addWidget(btn_index_folder)
 
-        btn_index_file = QPushButton("📄 Index File")
+        btn_index_file = QPushButton("Index File")
+        btn_index_file.setIcon(self.style().standardIcon(QStyle.StandardPixmap.SP_FileIcon))
         btn_index_file.clicked.connect(self._index_file)
         header.addWidget(btn_index_file)
 
-        btn_dups = QPushButton("👯 Check Duplicates")
+        btn_dups = QPushButton("Check Duplicates")
+        btn_dups.setIcon(self.style().standardIcon(QStyle.StandardPixmap.SP_FileDialogDetailedView))
         btn_dups.clicked.connect(self._check_duplicates)
         header.addWidget(btn_dups)
 
@@ -50,7 +53,8 @@ class DocumentSearchWidget(QWidget):
         self.semantic_cb.setChecked(True)
         search_row.addWidget(self.semantic_cb)
 
-        btn_search = QPushButton("🔍 Search")
+        btn_search = QPushButton("Search")
+        btn_search.setIcon(self.style().standardIcon(QStyle.StandardPixmap.SP_FileDialogListView))
         btn_search.clicked.connect(self._do_search)
         search_row.addWidget(btn_search)
 

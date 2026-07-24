@@ -69,5 +69,31 @@ class TestDatabaseManager(unittest.TestCase):
             row = conn.execute("SELECT box FROM flashcards WHERE id = ?", (card.id,)).fetchone()
             self.assertEqual(row["box"], 2)
 
+    def test_flashcard_crud_operations(self):
+        c1 = Flashcard(deck="Linux", question="List files?", answer="ls")
+        c2 = Flashcard(deck="Python", question="Print text?", answer="print()")
+        self.db.add_flashcard(c1)
+        self.db.add_flashcard(c2)
+
+        decks = self.db.get_flashcard_decks()
+        self.assertIn("Linux", decks)
+        self.assertIn("Python", decks)
+
+        all_cards = self.db.get_all_flashcards()
+        self.assertGreaterEqual(len(all_cards), 2)
+
+        linux_cards = self.db.get_all_flashcards("Linux")
+        self.assertEqual(len(linux_cards), 1)
+        self.assertEqual(linux_cards[0].question, "List files?")
+
+        # Test stats
+        stats = self.db.get_flashcard_stats()
+        self.assertGreaterEqual(stats["total"], 2)
+
+        # Test delete
+        deleted = self.db.delete_flashcard(linux_cards[0].id)
+        self.assertTrue(deleted)
+        self.assertEqual(len(self.db.get_all_flashcards("Linux")), 0)
+
 if __name__ == "__main__":
     unittest.main()
